@@ -1,6 +1,6 @@
-# 🧠 Portfolio — Dott.ssa Mariaelisabetta Albano
+# 🧠 Portfolio — Dott.ssa Albano Mariaelisabetta
 
-Professional portfolio website for Dott.ssa Mariaelisabetta Albano (Psychologist).
+Professional portfolio website for Dott.ssa Albano Mariaelisabetta (Psychologist).
 
 Built with **React 18** + **Vite 6** + **Material UI 6**.
 
@@ -50,7 +50,7 @@ Built with **React 18** + **Vite 6** + **Material UI 6**.
 ## Roadmap
 
 - [ ] Loading skeleton / splash screen template
-- [ ] Dynamic detail page for each service
+- [x] Dynamic detail page for each service (`/servizi/<slug>`)
 - [ ] Blog page — import posts/reels from the professional Instagram profile
 - [x] Google Maps links from the studio addresses
 - [ ] Google Reviews integration
@@ -82,7 +82,7 @@ npm run dev
 
 ```bash
 npm run build
-# output prerendered in /build for / and /info-legale
+# output prerendered in /build: homepage, /servizi/*, /info-legale, 404.html and sitemap.xml
 ```
 
 ### Preview build

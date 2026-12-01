@@ -1,0 +1,300 @@
+/*
+ * Layout condiviso delle pagine di contenuto (servizi, 404).
+ * I colori arrivano dal tema tramite le custom property impostate
+ * da contentPageTheme() in src/styles/contentPageTheme.js.
+ */
+
+.content-page {
+    min-height: 100vh;
+    background-color: var(--page-secondary);
+    color: var(--page-text);
+    font-family: var(--primaryFont), sans-serif;
+}
+
+.content-page a:focus-visible {
+    outline: 3px solid var(--page-text);
+    outline-offset: 3px;
+}
+
+/* ── Hero ─────────────────────────────────────────── */
+
+.content-hero {
+    background-color: var(--page-primary);
+    color: var(--page-secondary);
+    padding: 8.5rem 3rem 3.5rem;
+}
+
+.content-hero__inner {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.content-breadcrumb ol {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.content-breadcrumb li + li::before {
+    content: '›';
+    margin-right: 0.4rem;
+}
+
+.content-breadcrumb a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.content-hero h1 {
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 1rem 0 1.25rem;
+}
+
+.content-hero__intro {
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    line-height: 1.6;
+    max-width: 70ch;
+}
+
+/* ── Pulsanti ─────────────────────────────────────── */
+
+.content-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.content-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 30px;
+    border: 2px solid currentColor;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 200ms ease-in-out, color 200ms ease-in-out, border-color 200ms ease-in-out;
+}
+
+.content-button--light {
+    background-color: var(--page-secondary);
+    border-color: var(--page-secondary);
+    color: var(--page-primary);
+}
+
+.content-button--outline-light {
+    color: var(--page-secondary);
+}
+
+.content-button--primary {
+    background-color: var(--page-primary);
+    border-color: var(--page-primary);
+    color: var(--page-secondary);
+}
+
+.content-button--outline {
+    color: var(--page-primary);
+}
+
+.content-button:hover {
+    background-color: var(--page-text);
+    border-color: var(--page-text);
+    color: var(--page-secondary);
+}
+
+/* ── Corpo ────────────────────────────────────────── */
+
+/* Il padding orizzontale è sommato al max-width per allineare il testo all'header */
+.content-body {
+    max-width: calc(960px + 6rem);
+    margin: 0 auto;
+    padding: 3.5rem 3rem 4.5rem;
+}
+
+.content-article > section + section {
+    margin-top: 2.5rem;
+}
+
+.content-body h2 {
+    color: var(--page-primary);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    line-height: 1.3;
+    margin-bottom: 0.9rem;
+}
+
+.content-article p,
+.content-article li {
+    color: var(--page-text-muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+}
+
+.content-article p + p,
+.content-article p + ul {
+    margin-top: 0.9rem;
+}
+
+.content-article ul {
+    padding-left: 1.25rem;
+}
+
+.content-article li + li {
+    margin-top: 0.35rem;
+}
+
+.content-article li::marker {
+    color: var(--page-primary);
+}
+
+.content-article p a {
+    color: var(--page-primary);
+    font-weight: 500;
+}
+
+/* ── Sedi ─────────────────────────────────────────── */
+
+.content-article > .content-panel {
+    margin-top: 3rem;
+    padding: 1.75rem 2rem;
+    border-radius: 20px;
+    background-color: var(--page-primary-tint);
+}
+
+.content-article .content-locations {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+
+.content-article .content-locations li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+}
+
+.content-locations strong {
+    color: var(--page-text);
+}
+
+.content-locations a {
+    color: var(--page-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ── Nota autrice ─────────────────────────────────── */
+
+.content-article .content-meta {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--page-border);
+    font-size: 0.95rem;
+}
+
+/* ── Servizi correlati ────────────────────────────── */
+
+.content-related {
+    margin-top: 3.5rem;
+}
+
+.content-body > .content-related:first-child {
+    margin-top: 0;
+}
+
+.content-related ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+}
+
+.content-related a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.25rem 1.4rem;
+    border-radius: 20px;
+    background-color: var(--page-primary-light);
+    color: var(--page-secondary);
+    box-shadow: 4px 4px 8px rgba(36, 3, 3, 0.2);
+    transition: background-color 250ms ease-in-out, transform 250ms ease-in-out;
+}
+
+.content-related a:hover {
+    background-color: #1a1a1a;
+    transform: translateY(-4px);
+}
+
+.content-related strong {
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.content-related span {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    opacity: 0.9;
+}
+
+/* ── Onda prima del footer (come in homepage) ─────── */
+
+.content-page-wave {
+    line-height: 0;
+    pointer-events: none;
+}
+
+.content-page-wave svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+
+@media (min-width: 2560px) {
+    .content-hero__inner {
+        max-width: 1200px;
+    }
+
+    .content-body {
+        max-width: calc(1200px + 6rem);
+    }
+
+    .content-article p,
+    .content-article li {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .content-hero {
+        padding: 6.5rem 1.25rem 2.5rem;
+    }
+
+    .content-body {
+        padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    .content-article > .content-panel {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .content-button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

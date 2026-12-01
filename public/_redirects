@@ -1,1 +1,3 @@
-/*    /index.html  200
+# Nessun fallback SPA (/* /index.html 200): ogni pagina pubblica è prerenderizzata
+# in build/, mentre gli URL inesistenti ricevono build/404.html con stato HTTP 404.
+# Il redirect psicologalbano.it -> www.psicologalbano.it è gestito a livello di dominio.

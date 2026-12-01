@@ -17,7 +17,7 @@ function Education() {
            
             <div className="education-body">
                 <div className="education-description">
-                <h1 style={{color:theme.primary}}>Formazione</h1>
+                <h2 style={{color:theme.primary}}>Formazione</h2>
                     {educationData.map(edu => (
                         <EducationCard 
                             key={edu.id}

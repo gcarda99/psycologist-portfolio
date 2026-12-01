@@ -1,7 +1,9 @@
 import React, { useContext, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 import { ThemeContext } from '../../../contexts/ThemeContext';
+import { servicePath } from '../../../data/servicePaths';
 import './SingleService.css';
 
 const fadeUpVariant = {
@@ -9,11 +11,11 @@ const fadeUpVariant = {
     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-function SingleService({ id, title, icon }) {
+function SingleService({ id, title, icon, pageSlug }) {
     const { theme } = useContext(ThemeContext);
     const [hovered, setHovered] = useState(false);
 
-    return (
+    const card = (
         <motion.div
             className="single-service"
             style={{
@@ -28,9 +30,19 @@ function SingleService({ id, title, icon }) {
         >
             <div className="service-content" style={{ color: theme.tertiary }}>
                 <span className="service-icon">{icon}</span>
-                <h4 style={{ color: theme.secondary }}>{title}</h4>
+                <h3 style={{ color: theme.secondary }}>{title}</h3>
             </div>
         </motion.div>
+    );
+
+    if (!pageSlug) {
+        return card;
+    }
+
+    return (
+        <Link to={servicePath(pageSlug)} className="single-service-link">
+            {card}
+        </Link>
     );
 }
 

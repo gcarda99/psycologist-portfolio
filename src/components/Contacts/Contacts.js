@@ -260,7 +260,7 @@ function Contacts() {
             style={{backgroundColor: theme.secondary}}
         >
             <div className='contacts--container'>
-                <h1 style={{color: theme.primary}}>Prenota un appuntamento</h1>
+                <h2 style={{color: theme.primary}}>Prenota un appuntamento</h2>
                 <div style={{display: 'flex', flexDirection: 'row', width: '100%'}}>
                     <div className='contacts-body'>
                         <div className='contacts-form'>

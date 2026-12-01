@@ -13,6 +13,16 @@
     cursor: pointer;
 }
 
+.single-service-link {
+    display: block;
+    border-radius: 20px;
+}
+
+.single-service-link:focus-visible {
+    outline: 3px solid #212121;
+    outline-offset: 4px;
+}
+
 .single-service:hover {
     transform: scale(1.12);
     box-shadow: 6px 6px 16px rgba(0, 0, 0, 0.35);
@@ -52,7 +62,7 @@
     75%       { transform: translate(0, -8px); }
 }
 
-.service-content > h4 {
+.service-content > h3 {
     font-family: var(--primaryFont), sans-serif;
     font-style: normal;
     font-weight: 600;
@@ -80,14 +90,14 @@
     .service-icon > svg {
         font-size: 4.5rem;
     }
-    .service-content > h4 {
+    .service-content > h3 {
         font-size: 20px;
     }
 }
 
 /* Desktop standard */
 @media (min-width: 1380px) and (max-width: 2559px) {
-    .service-content > h4 {
+    .service-content > h3 {
         font-size: 16px;
     }
 }
@@ -101,7 +111,7 @@
     .service-icon > svg {
         font-size: 2.8rem;
     }
-    .service-content > h4 {
+    .service-content > h3 {
         font-size: 14px;
     }
 }
@@ -116,7 +126,7 @@
     .service-icon > svg {
         font-size: 2.6rem;
     }
-    .service-content > h4 {
+    .service-content > h3 {
         font-size: 13px;
     }
 }
@@ -131,7 +141,7 @@
     .service-icon > svg {
         font-size: 2.4rem;
     }
-    .service-content > h4 {
+    .service-content > h3 {
         font-size: 13px;
     }
 }
@@ -146,7 +156,7 @@
     .service-icon > svg {
         font-size: 2.1rem;
     }
-    .service-content > h4 {
+    .service-content > h3 {
         font-size: 12px;
     }
 }

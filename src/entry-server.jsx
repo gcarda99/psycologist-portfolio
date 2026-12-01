@@ -8,6 +8,9 @@ import {ThemeProvider, createTheme} from '@mui/material/styles';
 import {AppContent} from './App';
 import ThemeContextProvider from './contexts/ThemeContext';
 
+export {seoRoutes, notFoundRoute} from './seo/routes';
+export {renderHead, renderSitemap} from './seo/render';
+
 const muiTheme = createTheme();
 
 export function render(url) {

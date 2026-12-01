@@ -95,7 +95,7 @@ function Landing() {
 
                 <img
                     src={headerData.image}
-                    alt=''
+                    alt={headerData.imageAlt}
                     className='landing--img'
                     style={{ borderColor: theme.secondary }}
                 />
@@ -107,8 +107,10 @@ function Landing() {
                         className='lcr--content'
                         style={{ color: theme.tertiary }}
                     >
-                        <h6 className='lcr--content--title'>{headerData.title}</h6>
-                        <h1>{headerData.name}</h1>
+                        <h1 className='lcr--heading'>
+                            <span className='lcr--content--title'>{headerData.headline}</span>
+                            <span className='lcr--content--name'>{headerData.name}</span>
+                        </h1>
                         <p>{headerData.description}</p>
                         <h6 className='lcr--content--author'>~ Robert Louis Stevenson</h6>
 

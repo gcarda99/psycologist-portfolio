@@ -14,7 +14,7 @@
     width: 100%;
 }
 
-.services-header > h1 {
+.services-header > h2 {
     margin-bottom: 20px;
     font-size: 3.5rem;
     font-family: var(--primaryFont), sans-serif;
@@ -60,7 +60,7 @@
         padding: 4rem 6rem;
     }
 
-    .services-header > h1 {
+    .services-header > h2 {
         font-size: 5rem;
         margin-bottom: 2rem;
     }
@@ -125,7 +125,7 @@
     .services {
         padding: 1rem;
     }
-    .services-header h1 {
+    .services-header h2 {
         font-size: 3rem;
         margin-bottom: 30px;
     }
@@ -148,7 +148,7 @@
     .services {
         padding: 0.5rem;
     }
-    .services-header h1 {
+    .services-header h2 {
         font-size: 2.5rem;
         margin-bottom: 20px;
     }

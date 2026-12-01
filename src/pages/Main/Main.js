@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async'
 
 import Navbar from '../../components/Navbar/Navbar'
 import Landing from '../../components/Landing/Landing'
-import { headerData } from '../../data/headerData'
+import { homeSeo } from '../../seo/pageSeo'
 
 const About = lazy(() => import('../../components/About/About'))
 const Services = lazy(() => import('../../components/Services/Services'))
@@ -20,7 +20,7 @@ function Main() {
     return (
         <div>
             <Helmet>
-                <title>{headerData.name} - Psicologa | Mercato San Severino (SA)</title>
+                <title>{homeSeo.title}</title>
             </Helmet>
 
             <Navbar />

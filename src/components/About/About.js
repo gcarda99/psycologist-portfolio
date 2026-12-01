@@ -22,7 +22,7 @@ function About() {
                 <div className="about-img">
                     <img
                         src={brain}
-                        alt="brain"
+                        alt=""
                         loading="lazy"
                         decoding="async"
                     />

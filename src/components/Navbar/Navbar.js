@@ -1,5 +1,6 @@
 import React, { useContext, useState, useMemo } from 'react';
 import { NavHashLink as NavLink } from '@xzar90/react-router-hash-link';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { IoHomeSharp, IoMenuSharp } from 'react-icons/io5';
 import { HiDocumentText } from 'react-icons/hi';
@@ -120,9 +121,9 @@ function Navbar() {
     return (
         <div className='navbar'>
             <div className='navbar--container'>
-                <h1 style={{ color: theme.secondary }}>
+                <Link to='/' className='navbar--logo' style={{ color: theme.secondary }}>
                     {shortname(headerData.name)}
-                </h1>
+                </Link>
                 <Box
                     component={IoMenuSharp}
                     sx={{

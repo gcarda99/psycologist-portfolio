@@ -1,7 +1,10 @@
 export const professionalData = {
-    name: 'Mariaelisabetta Albano',
-    displayName: 'Dott.ssa Mariaelisabetta Albano',
-    alternateNames: ['Elisabetta Albano', 'Dott.ssa Elisabetta Albano', 'Dott.ssa Albano'],
+    // Il sito mostra il cognome prima del nome; l'ordine nome-cognome resta tra gli alias per Google
+    name: 'Albano Mariaelisabetta',
+    givenName: 'Mariaelisabetta',
+    familyName: 'Albano',
+    displayName: 'Dott.ssa Albano Mariaelisabetta',
+    alternateNames: ['Mariaelisabetta Albano', 'Dott.ssa Mariaelisabetta Albano', 'Elisabetta Albano', 'Dott.ssa Elisabetta Albano', 'Dott.ssa Albano'],
     shortTitle: 'Psicologa',
     professionalTitle: 'Psicologa e specializzanda in psicoterapia ad orientamento sistemico-relazionale',
     phone: {

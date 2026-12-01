@@ -1,8 +1,8 @@
 # Architettura del progetto
 
-> Documento di riferimento per comprendere ed evolvere il portfolio della Dott.ssa Mariaelisabetta Albano.
+> Documento di riferimento per comprendere ed evolvere il portfolio della Dott.ssa Albano Mariaelisabetta.
 >
-> Stato analizzato: 16 luglio 2026.
+> Stato analizzato: 28 novembre 2026.
 
 ## 1. Scopo del sistema
 
@@ -78,13 +78,13 @@ Il codice è JavaScript con JSX, anche nei file `.js`. `vite.config.js` configur
 │   ├── README.md             # guida generale, sviluppo e infrastruttura
 │   └── ROADMAP.md            # evoluzioni previste
 ├── public/
-│   ├── _redirects            # fallback SPA per Netlify
+│   ├── _headers              # cache lunga per gli asset con hash (Netlify)
+│   ├── _redirects            # nessun fallback SPA: gli URL inesistenti ricevono 404
 │   ├── favicon.ico
 │   ├── favicon.png
 │   ├── manifest.json
 │   ├── og-image.png
-│   ├── robots.txt
-│   └── sitemap.xml
+│   └── robots.txt
 ├── src/
 │   ├── assets/
 │   │   ├── fonts/
@@ -95,6 +95,8 @@ Il codice è JavaScript con JSX, anche nei file `.js`. `vite.config.js` configur
 │   │   └── ThemeContext.js
 │   ├── data/                 # contenuti e configurazioni editoriali
 │   ├── pages/                # componenti associati alle route
+│   ├── seo/                  # registro pagine, <head>, JSON-LD e sitemap (solo build)
+│   ├── styles/               # stili condivisi delle pagine di contenuto
 │   ├── theme/                # palette e riferimenti agli asset del tema
 │   ├── utils/                # utility React
 │   ├── App.css
@@ -103,9 +105,9 @@ Il codice è JavaScript con JSX, anche nei file `.js`. `vite.config.js` configur
 │   ├── index.css             # reset e regole globali
 │   └── main.jsx              # entry point React
 ├── scripts/
-│   └── prerender.mjs         # genera gli HTML statici delle route pubbliche
+│   └── prerender.mjs         # genera HTML statici, 404.html e sitemap.xml
 ├── .env.example              # variabili EmailJS richieste
-├── index.html                # shell HTML, SEO, JSON-LD e analytics
+├── index.html                # shell HTML con segnaposto <!--app-head--> e analytics
 ├── package.json
 ├── package-lock.json
 └── vite.config.js
@@ -141,13 +143,13 @@ index.html
 È il template HTML della build. Contiene:
 
 - nodo `#root`, vuoto nel sorgente e popolato dal prerendering in `build/`;
+- segnaposto `<!--app-head-->`, sostituito in build con title, description, robots, canonical, Open Graph, Twitter Card, eventuale preload e JSON-LD della singola pagina;
 - caricamento di `src/main.jsx`;
-- metadati generali e canonical URL;
-- Open Graph e Twitter Card;
-- tre blocchi JSON-LD;
-- preload dell'immagine principale;
+- icone, manifest e `theme-color`;
 - caricamento del font Poppins;
 - snippet Google Analytics.
+
+In sviluppo (`npm run dev`) il segnaposto non viene sostituito: è presente solo il `<title>` impostato da Helmet. I metadati SEO vanno quindi verificati sulla build (`npm run build && npm run preview`).
 
 ### `src/main.jsx`
 
@@ -158,7 +160,7 @@ Monta React e compone i provider globali:
 3. `ThemeProvider` di Material UI, inizializzato con il tema MUI predefinito;
 4. `App`.
 
-Se il nodo `#root` contiene HTML prerenderizzato per il pathname corrente, verificato tramite `data-prerendered-path`, `main.jsx` usa `hydrateRoot`. Durante lo sviluppo o quando il fallback Netlify restituisce l'HTML di una route diversa, il nodo viene svuotato e montato con `createRoot`, evitando mismatch di idratazione. La palette applicativa e il tema MUI sono due sistemi distinti: il primo guida i colori del sito, mentre il secondo fornisce soprattutto breakpoint e comportamento dei componenti MUI.
+Se il nodo `#root` contiene HTML prerenderizzato per il pathname corrente, verificato tramite `data-prerendered-path`, `main.jsx` usa `hydrateRoot`. Durante lo sviluppo o quando l'hosting restituisce `404.html` per un URL inesistente, il nodo viene svuotato e montato con `createRoot`, evitando mismatch di idratazione. La palette applicativa e il tema MUI sono due sistemi distinti: il primo guida i colori del sito, mentre il secondo fornisce soprattutto breakpoint e comportamento dei componenti MUI.
 
 ### Prerendering
 
@@ -166,11 +168,12 @@ Se il nodo `#root` contiene HTML prerenderizzato per il pathname corrente, verif
 
 1. la build client Vite;
 2. una build SSR temporanea da `src/entry-server.jsx`;
-3. `scripts/prerender.mjs`, che genera `build/index.html`, `build/info-legale.html` e `build/info-legale/index.html`;
-4. la compressione gzip e Brotli degli HTML generati;
-5. la rimozione del bundle SSR temporaneo `.prerender`.
+3. `scripts/prerender.mjs`, che per ogni voce di `seoRoutes` (`src/seo/routes.js`) renderizza la pagina e inietta il relativo `<head>`, generando `build/index.html`, `build/<path>.html` e `build/<path>/index.html`;
+4. la generazione di `build/404.html` (pagina non indicizzabile) e di `build/sitemap.xml`;
+5. la compressione gzip e Brotli degli HTML generati;
+6. la rimozione del bundle SSR temporaneo `.prerender`.
 
-Le route da generare e i metadati specifici della pagina legale sono dichiarati nell'array `routes` di `scripts/prerender.mjs`.
+Lo script verifica che il template contenga i segnaposto attesi e che le immagini in preload esistano nella build client; in caso contrario la build fallisce.
 
 ## 6. Routing
 
@@ -179,20 +182,15 @@ Le route attive sono definite in `src/App.js`.
 | Path | Pagina | Stato |
 |---|---|---|
 | `/` | `pages/Main/Main.js` | Attiva |
+| `/servizi/:slug` | `pages/Service/ServicePage.js` | Attiva, una pagina per voce di `servicePagesData.js` |
 | `/info-legale` | `pages/InfoLegale/InfoLegale.js` | Attiva |
-| Qualsiasi altro path | Redirect a `/` | Attivo |
+| Qualsiasi altro path | `pages/NotFound/NotFound.js` | Attiva, `noindex` |
 | `/blog` | `pages/Blog/BlogPage.js` | Presente ma disabilitata |
 | `/projects` | `pages/Project/ProjectPage.js` | Presente ma disabilitata |
 
 Le pagine attive sono caricate con `React.lazy` e racchiuse in `Suspense`. Il fallback è uno scheletro neutro che occupa la viewport.
 
-`public/_redirects` conserva il fallback SPA per URL non corrispondenti a file statici:
-
-```text
-/*    /index.html  200
-```
-
-Netlify serve direttamente gli HTML prerenderizzati esistenti; la regola restituisce `index.html` per gli altri URL, lasciando la risoluzione del path a React Router.
+Non esiste un fallback SPA: tutte le pagine pubbliche sono prerenderizzate e Netlify serve direttamente il file HTML corrispondente. Per gli URL senza file, Netlify restituisce `build/404.html` con stato HTTP 404; in questo modo Google non indicizza come duplicati della homepage indirizzi inesistenti ("soft 404"). Anche uno slug di servizio sconosciuto (`/servizi/xyz`) mostra `NotFound`.
 
 `ScrollToTop` riporta la finestra all'inizio quando cambia il pathname. `BackToTop` è montato fuori dal router ma dentro l'albero dei provider e appare dopo 300 pixel di scroll.
 
@@ -221,7 +219,7 @@ Main
 | Navbar | Nessuno | Drawer di navigazione verso le sezioni | `headerData.js` e costante locale `NAV_ITEMS` |
 | Landing | Inizio pagina | Hero, foto, citazione, social e CTA | `headerData.js`, `socialsData.js` |
 | About | `#about` | Profilo professionale | `aboutData.js` |
-| Services | `#services` | Griglia dei servizi | `servicesData.js` |
+| Services | `#services` | Griglia dei servizi, ogni card collega alla pagina `/servizi/<slug>` | `servicesData.js` |
 | Education | `#education` | Timeline/card della formazione | `educationData.js` |
 | FAQ | `#faq` | Accordion semantico delle domande frequenti | `faqData.js` |
 | Contacts | `#contacts` | Form, recapiti e indirizzo | `contactsData.js`, variabili Vite |
@@ -240,10 +238,12 @@ Non esiste un CMS. I contenuti sono moduli JavaScript versionati nel repository.
 | `professionalData.js` | Fonte canonica per nome, qualifiche, telefono, email, PEC e identificativi professionali |
 | `headerData.js` | Nome, qualifica, citazione e immagine hero |
 | `aboutData.js` | Testo della sezione "Su di me" |
-| `servicesData.js` | Elenco dei servizi e relative icone React |
+| `servicesData.js` | Card dei servizi in homepage, icone React e `pageSlug` della pagina collegata |
+| `servicePagesData.js` | Testi, title, description e data di revisione delle pagine `/servizi/<slug>` |
+| `servicePaths.js` | Costruzione dell'URL di una pagina servizio, senza importare i testi |
 | `educationData.js` | Formazione accademica e specializzazioni |
 | `faqData.js` | Domande e risposte mostrate nella sezione FAQ |
-| `contactsData.js` | Sedi, relazioni con le strutture e relativi link Google Maps |
+| `contactsData.js` | Sedi, relazioni con le strutture, link Google Maps, indirizzi strutturati e coordinate usati anche dal JSON-LD |
 | `socialsData.js` | URL social, email e PEC |
 | `footerData.js` | Nome, partita IVA e iscrizione all'Albo |
 | `privacyPolicyData.js` | Dati del titolare e data della privacy policy |
@@ -263,9 +263,11 @@ Nome, recapiti, indirizzi, servizi e profilo professionale compaiono in più sor
 
 - `src/data/*`;
 - testi JSX della privacy policy e del footer;
-- meta tag e JSON-LD in `index.html`;
-- `public/sitemap.xml`;
-- `public/manifest.json`.
+- title e description in `src/seo/pageSeo.js` e `src/data/servicePagesData.js`;
+- descrizioni testuali in `src/seo/structuredData.js`;
+- `public/og-image.png` e `public/manifest.json`.
+
+FAQ, sedi, coordinate, servizi e profilo professionale del JSON-LD sono invece generati dagli stessi file di `src/data` usati dalla UI.
 
 Ogni modifica a identità professionale, indirizzi, servizi, dominio o contatti richiede una ricerca globale per evitare divergenze tra contenuto visibile, SEO e dati legali.
 
@@ -376,38 +378,46 @@ I due messaggi EmailJS sono inviati in parallelo con `Promise.all`. Non esiste a
 
 ## 12. SEO, indicizzazione e analytics
 
-### SEO statica
+### Metadati per pagina
 
-La maggior parte della SEO è definita in `index.html`, quindi è disponibile già nella risposta HTML:
+La SEO è generata in fase di build dal modulo `src/seo/`:
 
-- title e description;
-- keyword e metadati geografici;
-- canonical;
-- Open Graph;
-- Twitter Card;
-- lingua italiana;
-- preload dell'immagine LCP.
+| File | Responsabilità | Usato da |
+|---|---|---|
+| `site.js` | URL canonico del sito, nome, lingua, immagine social | client e build |
+| `pageSeo.js` | title e description di homepage, privacy e 404 | client (Helmet) e build |
+| `routes.js` | registro `seoRoutes`: path, tipo di pagina, `lastmod`, priorità, preload | solo build |
+| `structuredData.js` | grafo JSON-LD per tipo di pagina | solo build |
+| `render.js` | tag `<head>` e `sitemap.xml` | solo build |
 
-Le route React attive impostano il titolo con `react-helmet-async`, ma non ridefiniscono canonical, description o social metadata per route. La pagina `/info-legale` eredita quindi i metadati generali della homepage salvo il titolo.
+Ogni pagina prerenderizzata ha title, description, `robots`, canonical, Open Graph e Twitter Card propri. Il preload dell'immagine LCP è presente solo in homepage. Nel browser, Helmet aggiorna soltanto il `<title>` durante la navigazione client-side.
 
 ### Dati strutturati
 
-`index.html` contiene:
+| Pagina | Grafo JSON-LD |
+|---|---|
+| Homepage | `Person`, `MedicalBusiness` (studio con catalogo dei servizi e relativi URL), partner (`SalutePsy`, `Meta Studio APS`), `WebSite`, `WebPage`, `FAQPage` |
+| Servizio | `WebSite`, `Person`, `MedicalBusiness`, `WebPage` con autrice e data di revisione, `BreadcrumbList`, `Service` |
+| Privacy | `WebSite`, `WebPage`, `BreadcrumbList` |
+| 404 | nessuno, `noindex` |
 
-1. un grafo `Person`, `LocalBusiness` e collaborazioni;
-2. `WebSite`;
-3. `FAQPage`.
+Le FAQ del JSON-LD sono ricavate dal contenuto di `faqData.js` convertito in testo: non esiste più un blocco da sincronizzare a mano.
 
-Le FAQ sono mostrate nella sezione React `Faq` tramite elementi semantici `details` e `summary`. Le domande e le risposte in `faqData.js` devono restare sincronizzate manualmente con il blocco `FAQPage` statico in `index.html`.
+### Pagine servizio
+
+Le pagine `/servizi/<slug>` sono generate dal template `pages/Service/ServicePage.js` a partire da `servicePagesData.js`. Ogni pagina contiene H1 localizzato, sezioni informative, sedi con link Maps, invito al contatto, autrice con numero di iscrizione all'Albo, data di ultimo aggiornamento e link ai servizi correlati. Le card della sezione Servizi in homepage puntano a queste pagine tramite `pageSlug`.
+
+I testi sono contenuti sanitari scritti in prima persona: ogni modifica va rivista dalla professionista e accompagnata dall'aggiornamento di `lastReviewed`.
+
+Un servizio si nasconde senza cancellarne i testi impostando `hidden: true` sia sulla pagina in `servicePagesData.js` sia sulla card in `servicesData.js`: la pagina non viene prerenderizzata (l'URL risponde 404) ed esce da sitemap, dati strutturati, servizi correlati e pagina 404. Le FAQ vanno aggiornate a mano. Attualmente è nascosto "Valutazioni psicodiagnostiche".
 
 ### File per crawler
 
 - `public/robots.txt` consente la scansione e dichiara la sitemap;
-- `public/sitemap.xml` contiene homepage e pagina legale;
-- `public/og-image.png` è l'immagine social;
+- `build/sitemap.xml` è generata da `seoRoutes` a ogni build;
+- `build/404.html` è servita con stato 404 per gli URL inesistenti;
+- `public/og-image.png` è l'immagine social e l'immagine dei dati strutturati;
 - `public/manifest.json` fornisce metadati installabili di base.
-
-Quando viene aggiunta una route pubblica indicizzabile, occorre aggiornare almeno routing, sitemap, canonical/meta specifici ed eventuali link interni.
 
 ### Google Analytics
 
@@ -496,18 +506,18 @@ termina con successo senza eseguire test. Le dipendenze Testing Library sono ins
 
 Questi punti sono importanti per pianificare modifiche future:
 
-1. **Contenuti duplicati:** SEO, dati legali e contenuti UI possono divergere perché non condividono una sorgente unica.
+1. **Contenuti duplicati:** title, description, descrizioni del JSON-LD, dati legali e contenuti UI sono in file diversi e possono divergere.
 2. **Consenso Analytics non implementato:** l'informativa descrive Google Analytics, ma lo script viene caricato prima di un consenso esplicito e non è presente un meccanismo di revoca.
 3. **Tema non unificato:** palette custom, tema MUI e colori hardcoded convivono.
 4. **Tema statico:** `ThemeContext` non supporta cambio tema nonostante la struttura derivi da un sistema light/dark.
 5. **Codice legacy:** moduli inattivi e dati demo aumentano il rumore e possono essere riattivati accidentalmente.
 6. **Nessuna copertura automatica:** build e comportamento del form non sono protetti da test.
 7. **Integrazione form solo client-side:** sicurezza e affidabilità dipendono da EmailJS.
-8. **SEO per-route manuale:** le route prerenderizzate possono avere metadati distinti, ma devono essere configurati esplicitamente in `scripts/prerender.mjs`.
+8. **Registro route da mantenere:** ogni pagina pubblica deve comparire sia in `src/App.js` sia in `src/seo/routes.js`, con `lastmod` aggiornato a mano.
 9. **Configurazione deploy esterna:** parte dell'architettura operativa non è versionata.
 10. **Target browser moderno:** `build.target = "esnext"` riduce la compatibilità con browser datati.
-11. **Dati strutturati manuali:** JSON-LD e contenuto visibile possono descrivere servizi o sedi differenti se aggiornati separatamente.
-12. **Elenco route statico:** ogni nuova route pubblica deve essere aggiunta anche a `scripts/prerender.mjs`.
+11. **Metadati SEO assenti in sviluppo:** il dev server non esegue il prerendering, quindi head e JSON-LD si verificano solo sulla build.
+12. **Contenuti sanitari da rivedere:** le pagine servizio richiedono una revisione professionale a ogni modifica.
 
 ## 17. Linee guida per le evoluzioni
 
@@ -529,12 +539,13 @@ Questi punti sono importanti per pianificare modifiche future:
 
 ### Aggiungere una route pubblica
 
-1. Creare la pagina sotto `src/pages`.
+1. Creare la pagina sotto `src/pages`, con `<Helmet><title>` coerente con il registro.
 2. Aggiungere lazy import e `Route` in `App.js`.
-3. Definire title, description, canonical e social metadata specifici.
-4. Aggiungere la route alla sitemap.
-5. Collegarla dalla UI.
-6. Verificare l'apertura diretta della route tramite fallback Netlify.
+3. Registrare path, title, description, `kind` e `lastmod` in `src/seo/routes.js`; se serve un JSON-LD dedicato, aggiungere un builder in `src/seo/structuredData.js`.
+4. Collegarla dalla UI con link interni descrittivi.
+5. Eseguire `npm run build` e controllare `build/<path>.html` e `build/sitemap.xml`.
+
+Per un nuovo servizio è sufficiente aggiungere una voce a `servicePagesData.js` e, se deve comparire in homepage, il relativo `pageSlug` in `servicesData.js`: route, prerendering, sitemap e JSON-LD sono automatici.
 
 ### Evolvere il form
 
@@ -570,15 +581,16 @@ Per evitare assunzioni nelle future interazioni:
 | Informazione | Fonte primaria |
 |---|---|
 | Route attive | `src/App.js` |
-| Route prerenderizzate e metadati per-route | `scripts/prerender.mjs` |
+| Route prerenderizzate, metadati per-route e sitemap | `src/seo/routes.js` |
+| Contenuti delle pagine servizio | `src/data/servicePagesData.js` |
 | Composizione homepage | `src/pages/Main/Main.js` |
 | Identità e recapiti professionali | `src/data/professionalData.js` |
 | Contenuti visibili | `src/data/*` e componenti attivi |
 | Palette | `src/theme/theme.js` e `src/data/themeData.js` |
 | Variabili EmailJS | `.env.example` e `Contacts.js` |
-| SEO e JSON-LD | `index.html` |
-| Indicizzazione | `public/robots.txt`, `public/sitemap.xml` |
-| Fallback hosting SPA | `public/_redirects` |
+| SEO e JSON-LD | `src/seo/` |
+| Indicizzazione | `public/robots.txt`, sitemap generata da `src/seo/render.js` |
+| Regole hosting (404, cache) | `public/_redirects`, `public/_headers` |
 | Build e chunking | `vite.config.js` |
 | Dipendenze e script | `package.json` |
 | Hosting e dominio | `docs/README.md` più configurazione esterna Netlify/Cloudflare |

@@ -2,12 +2,13 @@ import './InfoLegale.css';
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import {privacyPolicyData} from '../../data/privacyPolicyData';
+import {legalSeo} from '../../seo/pageSeo';
 
 function InfoLegale() {
     return (
         <div className="info-legale">
             <Helmet>
-                <title>Privacy Policy | {privacyPolicyData.name}</title>
+                <title>{legalSeo.title}</title>
             </Helmet>
             <div className="container">
                 <h1>Privacy Policy</h1>

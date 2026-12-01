@@ -22,7 +22,7 @@
     justify-content: center;
 }
 
-.education-description > h1{
+.education-description > h2{
     font-size: 3.5rem;
     font-family: var(--primaryFont), sans-serif;
     margin-bottom: 2rem;
@@ -51,8 +51,9 @@
     flex-shrink: 0;
 }
 
-.educard-img > img {
-    width: 40px;
+/* Icona piena (react-icons): più leggibile del vecchio SVG a tratto sottile */
+.educard-img > .educard-icon {
+    font-size: 30px;
 }
 
 .education-details{
@@ -114,7 +115,7 @@
         margin-right: auto;
     }
 
-    .education-description > h1 {
+    .education-description > h2 {
         font-size: 5rem;
         margin-bottom: 3rem;
     }
@@ -131,8 +132,8 @@
         height: 80px;
     }
 
-    .educard-img > img {
-        width: 55px;
+    .educard-img > .educard-icon {
+        font-size: 44px;
     }
 
     .education-details {
@@ -179,7 +180,7 @@
         margin: auto;
         padding: 2rem 0;
     }    
-    .education-description > h1{
+    .education-description > h2{
         font-size: 3.2rem;
         align-self: center;
     }
@@ -195,7 +196,7 @@
     .education {
         padding: 0 1rem;
     }
-    .education-description > h1{
+    .education-description > h2{
         font-size: 3rem;
         margin-bottom: 2rem;
     }
@@ -211,8 +212,8 @@
         width: 45px;
         height: 45px;
     }
-    .educard-img > img {
-        width: 30px;
+    .educard-img > .educard-icon {
+        font-size: 24px;
     }
     .education-details > .years {
         font-size: 0.85rem;
@@ -240,7 +241,7 @@
     .education {
         padding: 0 1.2rem;
     }
-    .education-description > h1{
+    .education-description > h2{
         font-size: 2.5rem;
     }
     .education-details > .course {

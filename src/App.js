@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 import ScrollToTop from './utils/ScrollToTop';
 import BackToTop from './components/BackToTop/BackToTop';
@@ -8,6 +8,8 @@ import './App.css';
 
 const Main = lazy(() => import('./pages/Main/Main'));
 const InfoLegale = lazy(() => import('./pages/InfoLegale/InfoLegale'));
+const ServicePage = lazy(() => import('./pages/Service/ServicePage'));
+const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 // const BlogPage = lazy(() => import('./pages/Blog/BlogPage'));
 // const ProjectPage = lazy(() => import('./pages/Project/ProjectPage'));
 
@@ -26,10 +28,12 @@ export function AppContent() {
             <Suspense fallback={<PageSkeleton />}>
                 <Routes>
                     <Route path="/" element={<Main />} />
+                    <Route path="/servizi/:slug" element={<ServicePage />} />
                     <Route path="/info-legale" element={<InfoLegale />} />
                     {/* <Route path="/blog" element={<BlogPage />} /> */}
                     {/* <Route path="/projects" element={<ProjectPage />} /> */}
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                    {/* Ogni pagina pubblica deve essere registrata anche in src/seo/routes.js */}
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
             </Suspense>
             <BackToTop />
